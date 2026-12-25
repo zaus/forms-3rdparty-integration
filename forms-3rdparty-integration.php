@@ -715,7 +715,7 @@ class Forms3rdPartyIntegration {
 		### _log(__FUNCTION__, $debug, strpos($debug['mode'], 'debug'));
 
 		//forced debug contact; support legacy setting too
-		if(isset($debug['mode']) && ($debug['mode'] == 'debug' || in_array('debug', $debug['mode'])) ) {
+		if(isset($debug['mode']) && ($debug['mode'] == 'debug' || in_array('debug', (array) $debug['mode'])) ) {
 			// TMI with new WP_HTTP_Requests_Response object
 			if( !is_a($response, 'WP_Error') && isset($response['http_response']) && is_object($response['http_response']) ) $response = $response['http_response'];
 
@@ -763,7 +763,7 @@ class Forms3rdPartyIntegration {
 			///TODO: log? another email? what?
 			error_log( sprintf("%s:%s	could not send F3P debug email (to: %s) for service %s", __LINE__, __FILE__, $recipients, $service['url']) );
 			
-			if(in_array('log', $debug['mode'])) {
+			if(in_array('log', (array) $debug['mode'])) {
 				$log = array(
 					'sendAs' => $sendAs,
 					'recipients' => $recipients,
@@ -772,7 +772,7 @@ class Forms3rdPartyIntegration {
 					'response' => $response
 				);
 				
-				if(in_array('full', $debug['mode'])) $log['service'] = $service;
+				if(in_array('full', (array) $debug['mode'])) $log['service'] = $service;
 				
 				$as_json = is_array($post['body']) && isset($post['body']['_json']) && $post['body']['_json'];
 				$dump = $as_json
@@ -897,11 +897,14 @@ class Forms3rdPartyIntegration {
 	 * @return the newly formatted failure message
 	 */
 	public function format_failure_message(&$service, &$response, $original_message) {
-		return sprintf(
-				__($service['failure'], $this->N())
-				, $original_message
+		// escape any literal `%` (i.e. "save 10%, retry"), since PHP 8 throws on unknown format specifiers
+		$template = preg_replace('/(%%|%(?:[12]\$)?s)(*SKIP)(*FAIL)|%/', '%%', __($service['failure'], $this->N()));
+
+		// there are only two values, so any extra `%s` becomes empty instead of throwing
+		return vsprintf($template, array_pad(array(
+				$original_message
 				, __($response['safe_message'], $this->N())
-				);
+				), substr_count($template, '%s'), ''));
 	}
 }//end class
 

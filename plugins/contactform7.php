@@ -189,7 +189,7 @@ class Forms3rdpartyIntegration_CF7 extends Forms3rdpartyIntegration_FPLUGIN {
 		// kind of a hack -- override the success and fail messages, just in case one or other is displayed
 		$messages = $form->prop('messages');
 		foreach(array('mail_sent_ok', 'mail_sent_ng') as $msg) {
-			$messages[$msg] = sprintf($message, $messages[$msg]);
+			$messages[$msg] = str_replace('%s', $messages[$msg], $message);
 		}
 		$result['messages'] = $messages;
 		

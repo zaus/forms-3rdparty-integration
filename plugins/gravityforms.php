@@ -241,9 +241,9 @@ class Forms3rdpartyIntegration_Gf extends Forms3rdpartyIntegration_FPLUGIN {
 	 */
 	protected function SET_BAD_MESSAGE($form, $message, $safe_message) {
 		// what confirmation do we update? try them all to be safe?
-		$this->set_confirmation($form['confirmation'], sprintf($message, $form['confirmation']['message']));
+		$this->set_confirmation($form['confirmation'], str_replace('%s', $form['confirmation']['message'], $message));
 		foreach($form['confirmations'] as $conf => &$confirmation) {
-			$this->set_confirmation($confirmation, sprintf($message, $confirmation['message']));
+			$this->set_confirmation($confirmation, str_replace('%s', $confirmation['message'], $message));
 		}
 		
 		return $form;
