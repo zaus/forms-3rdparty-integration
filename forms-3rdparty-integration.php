@@ -898,13 +898,13 @@ class Forms3rdPartyIntegration {
 	 */
 	public function format_failure_message(&$service, &$response, $original_message) {
 		// escape any literal `%` (i.e. "save 10%, retry"), since PHP 8 throws on unknown format specifiers
-		$template = preg_replace('/(%%|%(?:\d+\$)?s)(*SKIP)(*FAIL)|%/', '%%', __($service['failure'], $this->N()));
+		$template = preg_replace('/(%%|%(?:[12]\$)?s)(*SKIP)(*FAIL)|%/', '%%', __($service['failure'], $this->N()));
 
-		return sprintf(
-				$template
-				, $original_message
+		// there are only two values, so any extra `%s` becomes empty instead of throwing
+		return vsprintf($template, array_pad(array(
+				$original_message
 				, __($response['safe_message'], $this->N())
-				);
+				), substr_count($template, '%s'), ''));
 	}
 }//end class
 
